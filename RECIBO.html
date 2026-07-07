@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Recibo de Pagamento</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      margin: 20px;
+    }
+    .formulario {
+      width: 30%;
+      margin-right: 20px;
+    }
+    .recibo {
+      width: 70%;
+      border: 1px solid #000;
+      padding: 20px;
+    }
+    .recibo h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .linha {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lateral para digitar os dados -->
+  <div class="formulario">
+    <h3>Preencher Recibo</h3>
+    <label>Valor (R$):</label><br>
+    <input type="number" id="valor" oninput="atualizarRecibo()" step="0.01"><br><br>
+
+    <label>Nome da Empresa:</label><br>
+    <input type="text" id="empresa" oninput="atualizarRecibo()"><br><br>
+
+    <label>CNPJ:</label><br>
+    <input type="text" id="cnpj" oninput="atualizarRecibo()"><br><br>
+
+    <label>Referente:</label><br>
+    <input type="text" id="referente" oninput="atualizarRecibo()"><br><br>
+
+    <label>Local e Data:</label><br>
+    <input type="text" id="localData" oninput="atualizarRecibo()"><br><br>
+
+    <label>Nome do Funcionário:</label><br>
+    <input type="text" id="funcionario" oninput="atualizarRecibo()"><br><br>
+
+    <label>CPF:</label><br>
+    <input type="text" id="cpf" oninput="atualizarRecibo()"><br><br>
+  </div>
+
+  <!-- Recibo gerado -->
+  <div class="recibo">
+    <h2>Recibo de Pagamento</h2>
+    <div class="linha"><strong>Valor:</strong> R$ <span id="valorRecibo">0,00</span></div>
+    <div class="linha"><strong>Por extenso:</strong> <span id="valorExtenso">zero real</span></div>
+    <div class="linha">Recebi de <span id="empresaRecibo">[Empresa]</span> - CNPJ <span id="cnpjRecibo">[CNPJ]</span>, a importância acima, referente a <span id="referenteRecibo">[Referente]</span>.</div>
+    <div class="linha"><span id="localDataRecibo">[Local e Data]</span></div>
+    <br><br>
+    <div class="linha">________________________________________</div>
+    <div class="linha"><span id="funcionarioRecibo">[Funcionário]</span></div>
+    <div class="linha">CPF: <span id="cpfRecibo">[CPF]</span></div>
+  </div>
+
+  <script>
+    function numeroPorExtenso(valor) {
+      const unidades = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
+                        "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+      const dezenas = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+      const centenas = ["", "cem", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+
+      function extenso(n) {
+        if (n < 20) return unidades[n];
+        if (n < 100) return dezenas[Math.floor(n/10)] + (n%10 ? " e " + unidades[n%10] : "");
+        if (n < 1000) return centenas[Math.floor(n/100)] + (n%100 ? " e " + extenso(n%100) : "");
+        if (n < 1000000) return extenso(Math.floor(n/1000)) + " mil" + (n%1000 ? " " + extenso(n%1000) : "");
+        return n; // simplificado para valores grandes
+      }
+
+      let inteiro = Math.floor(valor);
+      let centavos = Math.round((valor - inteiro) * 100);
+
+      let texto = inteiro === 0 ? "zero real" :
+                  inteiro === 1 ? "um real" :
+                  extenso(inteiro) + " reais";
+
+      if (centavos > 0) {
+        texto += " e " + extenso(centavos) + (centavos === 1 ? " centavo" : " centavos");
+      }
+
+      return texto;
+    }
+
+    function atualizarRecibo() {
+      let valor = parseFloat(document.getElementById("valor").value) || 0;
+      document.getElementById("valorRecibo").innerText = valor.toFixed(2).replace(".", ",");
+      document.getElementById("valorExtenso").innerText = numeroPorExtenso(valor);
+
+      document.getElementById("empresaRecibo").innerText = document.getElementById("empresa").value;
+      document.getElementById("cnpjRecibo").innerText = document.getElementById("cnpj").value;
+      document.getElementById("referenteRecibo").innerText = document.getElementById("referente").value;
+      document.getElementById("localDataRecibo").innerText = document.getElementById("localData").value;
+      document.getElementById("funcionarioRecibo").innerText = document.getElementById("funcionario").value;
+      document.getElementById("cpfRecibo").innerText = document.getElementById("cpf").value;
+    }
+  </script>
+</body>
+</html>
